@@ -174,7 +174,7 @@ def main(cfg : DictConfig):
         # Get the RGB image
         color_np = color_tensor.cpu().numpy() # (H, W, 3)
         image_rgb = (color_np).astype(np.uint8) # (H, W, 3)
-        assert image_rgb.max() > 1, "Image is not in range [0, 255]"
+        assert image_rgb.max() > 1 or np.abs(color_np.max()) < 1e-7, f"Image is not in range [0, 255]"
         
         # Get the depth image
         depth_tensor = depth_tensor[..., 0]

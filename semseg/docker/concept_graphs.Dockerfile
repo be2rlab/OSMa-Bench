@@ -15,6 +15,9 @@ ENV PATH=${CONDA_DIR}/bin:$PATH
 RUN wget --quiet https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda.sh && \
     /bin/bash ~/miniconda.sh -u -b -p /opt/conda
 
+RUN conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main
+RUN conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r
+
 RUN conda create -n cg_env python=3.10
 
 ENV NVIDIA_VISIBLE_DEVICES ${NVIDIA_VISIBLE_DEVICES:-all}
@@ -31,8 +34,10 @@ RUN conda install -y -n cg_env https://anaconda.org/pytorch3d/pytorch3d/0.7.5/do
 
 RUN conda run -n cg_env python -m pip install tyro open_clip_torch wandb h5py openai hydra-core
 
+RUN conda run -n cg_env python -m pip install "setuptools<82" wheel
+
 WORKDIR /home/${USER}
-RUN conda run -n cg_env python -m pip install chamferdist
+RUN conda run -n cg_env python -m pip install chamferdist --no-build-isolation
 
 RUN git clone https://github.com/gradslam/gradslam.git -b conceptfusion
 RUN conda run -n cg_env python -m pip install -e gradslam/
@@ -55,11 +60,13 @@ RUN conda run -n cg_env python -m pip install --no-cache-dir wheel
 RUN conda run -n cg_env python -m pip install --no-cache-dir --no-build-isolation -e Grounded-Segment-Anything/GroundingDINO
 
 RUN conda run -n cg_env python -m pip install --no-cache-dir diffusers[torch]==0.15.1 opencv-python==4.7.0.72 \
-    pycocotools==2.0.6 matplotlib==3.5.3 ultralytics \
+    pycocotools==2.0.6 matplotlib==3.5.3 \
     onnxruntime==1.14.1 onnx==1.13.1 ipykernel==6.16.2 scipy gradio openai
 
+RUN conda run -n cg_env python -m pip install --no-cache-dir ultralytics
+
 WORKDIR /home/${USER}/Grounded-Segment-Anything
-RUN conda run -n cg_env python -m pip install --upgrade setuptools
+# RUN conda run -n cg_env python -m pip install --upgrade setuptools
 
 RUN git clone https://github.com/xinyu1205/recognize-anything.git
 RUN conda run -n cg_env python -m pip install -r ./recognize-anything/requirements.txt
@@ -67,6 +74,9 @@ RUN conda run -n cg_env python -m pip install -e ./recognize-anything/
 
 RUN conda run -n cg_env python -m pip install supervision==0.19.0
 RUN conda run -n cg_env python -m pip install plyfile
+RUN conda run -n cg_env python -m pip install numpy==1.26.4
+
+RUN conda run -n cg_env python -m pip install 'transformers==4.52.1'
 
 ARG UID=1000
 ARG GID=1000

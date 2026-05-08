@@ -14,6 +14,9 @@ ENV PATH=${CONDA_DIR}/bin:$PATH
 RUN wget --quiet https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O ~/miniconda.sh && \
     /bin/bash ~/miniconda.sh -b -p /opt/conda
 
+RUN conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/main
+RUN conda tos accept --override-channels --channel https://repo.anaconda.com/pkgs/r
+
 RUN conda create -n bbq_env python=3.10
 RUN conda install -y -n bbq_env pytorch==2.0.1 torchvision==0.15.2 pytorch-cuda=11.8 -c pytorch -c nvidia
 RUN conda install -y -n bbq_env -c pytorch -c nvidia faiss-gpu=1.7.4 mkl=2021 blas=1.0=mkl
@@ -23,10 +26,12 @@ RUN conda run -n bbq_env python -m pip install h5py hydra-core open_clip_torch s
     torchpack pyyaml tqdm opencv-python natsort imageio onnxruntime open3d==0.16.0 fast-pytorch-kmeans
 RUN conda run -n bbq_env python -m pip install --extra-index-url=https://pypi.nvidia.com cuml-cu11==24.8.*
 
+RUN conda run -n bbq_env python -m pip install "setuptools<82" wheel
+
 WORKDIR /home/${USER}
 
 RUN git clone https://github.com/krrish94/chamferdist.git && cd chamferdist && sed -i 's/c++14/c++17/' setup.py &&\
-    git checkout ee753899b583bdc06bd2505dc162fd54ba0c6c5b && conda run -n bbq_env python -m pip install .
+    git checkout ee753899b583bdc06bd2505dc162fd54ba0c6c5b && conda run -n bbq_env python -m pip install .  --no-build-isolation
 
 RUN git clone https://github.com/gradslam/gradslam.git && cd gradslam && git checkout conceptfusion && \
     git checkout 59ca872e3d265ad09f63c4793d011fad67064452 && conda run -n bbq_env python -m pip install .
@@ -43,21 +48,34 @@ RUN git clone https://github.com/ChaoningZhang/MobileSAM && cd MobileSAM && \
 ENV PYTHONPATH=/home/${USER}/MobileSAM/MobileSAMv2:$PYTHONPATH
 RUN conda run -n bbq_env python -m pip install gdown
 ENV PATH ${CONDA_DIR}/envs/bbq_env/bin:$PATH
-RUN gdown 1dE-YAG-1mFCBmao2rHDp0n-PP4eH7SjE -O /home/docker_user/bbq_weights/mobilesamv2/ && \
-    unzip /home/docker_user/bbq_weights/mobilesamv2/weight.zip -d /home/docker_user/bbq_weights/mobilesamv2/ && \
-    cp /home/docker_user/MobileSAM/MobileSAMv2/PromptGuidedDecoder/Prompt_guided_Mask_Decoder.pt \
-    /home/docker_user/bbq_weights/mobilesamv2/weight/
+# RUN gdown 1dE-YAG-1mFCBmao2rHDp0n-PP4eH7SjE -O /home/docker_user/bbq_weights/mobilesamv2/ && \
+#     unzip /home/docker_user/bbq_weights/mobilesamv2/weight.zip -d /home/docker_user/bbq_weights/mobilesamv2/ && \
+#     cp /home/docker_user/MobileSAM/MobileSAMv2/PromptGuidedDecoder/Prompt_guided_Mask_Decoder.pt \
+#     /home/docker_user/bbq_weights/mobilesamv2/weight/
 
 RUN git clone https://github.com/haotian-liu/LLaVA.git && cd LLaVA && \
     git checkout c121f0432da27facab705978f83c4ada465e46fd && \
     conda run -n bbq_env python -m pip install --upgrade timm==0.6.13 && \
     sed -i 's/"torch==2\.1\.2",\s*"torchvision==0\.16\.2",\s*//g' pyproject.toml && \
-    conda run -n bbq_env python -m pip install -e .
+    conda run -n bbq_env python -m pip install -e . --no-deps
 
 RUN conda run -n bbq_env python -m pip install xformers==0.0.22
 RUN conda run -n bbq_env python -m pip install imageio[ffmpeg]
 RUN conda run -n bbq_env python -m pip install triton==2.1.0 plyfile
-RUN conda run -n bbq_env python -m pip install timm==1.0.15 # May cpnflict with LLaVa
+RUN conda run -n bbq_env python -m pip install timm==1.0.15 # May conflict with LLaVa
+
+RUN conda run -n bbq_env python -m pip install transformers==4.37.2 tokenizers==0.15.1 sentencepiece==0.1.99
+RUN conda run -n bbq_env python -m pip install numpy==1.26.4
+
+RUN conda run -n bbq_env python -m pip install \
+                einops==0.6.1 einops-exts==0.0.4 fastapi \
+                gradio==4.16.0 gradio_client==0.8.1 markdown2[all] \
+                peft pydantic shortuuid uvicorn \
+                httpx==0.24.0 scikit-learn==1.2.2
+
+# RUN conda run -n bbq_env python -m pip install accelerate==0.26.1
+
+# RUN conda run -n bbq_env python -m pip uninstall -y bitsandbytes
 
 ARG UID=1000
 ARG GID=1000

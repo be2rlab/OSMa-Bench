@@ -20,6 +20,7 @@ services:
       - $MKFILE_DIR/export:/export/
       - $MKFILE_DIR/scripts:/scripts/
       - $MKFILE_DIR/results:/results/
+      - $MKFILE_DIR/weights/bbq/:/home/docker_user/bbq_weights
     runtime: nvidia
     privileged: true
     command: bash

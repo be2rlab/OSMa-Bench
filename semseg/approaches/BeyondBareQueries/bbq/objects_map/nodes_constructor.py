@@ -36,7 +36,7 @@ class NodesConstructor:
         detected_objects = self.detections_assembler(
             step_idx, color, depth, intrinsics, pose, masks_result, descriptors)
         
-        if len(detected_objects) == 0 and len(self.objects) != 0:
+        if len(detected_objects) == 0:
             logger.debug("no detected objects")
             return
         if len(self.objects) == 0:

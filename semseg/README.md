@@ -30,6 +30,17 @@ make build-<approach_name>
 make run-<approach_name>
 ```
 
+## Download Weights
+
+### BBQ
+```bash
+gdown 1dE-YAG-1mFCBmao2rHDp0n-PP4eH7SjE -O weights/bbq/mobilesamv2/
+unzip weights/bbq/mobilesamv2/weight.zip -d weights/bbq/mobilesamv2/
+
+# Inside docker container
+cp /home/docker_user/MobileSAM/MobileSAMv2/PromptGuidedDecoder/Prompt_guided_Mask_Decoder.pt /home/docker_user/bbq_weights
+```
+
 ## Specific settings 
 Inside the docker you can edit the export files in export folder, and then run one of them
 ```bash
